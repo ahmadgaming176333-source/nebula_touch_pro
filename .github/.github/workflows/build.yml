@@ -1,10 +1,10 @@
-
 name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
@@ -24,8 +24,17 @@ jobs:
         with:
           channel: stable
 
+      - name: Extract project ZIP
+        run: |
+          mkdir project
+          unzip -o nebula_touch_pro.zip -d project
+          PUBSPEC="$(find project -name pubspec.yaml -print -quit)"
+          test -n "$PUBSPEC"
+          echo "PROJECT_DIR=$(dirname "$PUBSPEC")" >> "$GITHUB_ENV"
+
       - name: Build APK
         run: |
+          cd "$PROJECT_DIR"
           flutter pub get
           flutter build apk --release
 
@@ -33,4 +42,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Nebula-Touch-Pro-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/app-release.apk
