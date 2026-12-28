@@ -1,3 +1,7 @@
+      - name: Generate Android platform files
+        run: |
+          cd "$PROJECT_DIR"
+          flutter create --platforms=android .
 name: Build Android APK
 
 "on":
